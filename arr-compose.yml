@@ -154,6 +154,8 @@ services:
   tdarr:
     image: ghcr.io/haveagitgat/tdarr:latest
     container_name: tdarr
+    ports:
+      - "8266:8266"
     environment:
       - PUID=${PUID:-1000}
       - PGID=${PGID:-1000}
@@ -183,11 +185,16 @@ services:
   prowlarr:
     image: lscr.io/linuxserver/prowlarr
     container_name: prowlarr
-    network_mode: "container:gluetun"
     environment:
       - PUID=${PUID:-1000}
       - PGID=${PGID:-1000}
       - TZ=America/Denver
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.prowlarr.rule=Host(`prowlarr.${DOMAIN:-}`)"
+      - "traefik.http.routers.prowlarr.entrypoints=web"
+      - "traefik.http.services.prowlarr.loadbalancer.server.port=9696"
+      - "traefik.docker.network=proxy"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9696"]
       interval: 60s
@@ -196,6 +203,8 @@ services:
     volumes:
       - /mnt/config/prowlarr:/config
       - /mnt:/mnt
+    networks:
+      - proxy
     env_file:
       - ./arr.env
     deploy:
@@ -208,25 +217,37 @@ services:
   flaresolverr:
     image: ghcr.io/flaresolverr/flaresolverr
     container_name: flaresolverr
-    network_mode: "container:gluetun"
-    user: "${PUID:-1000}:${PGID:-1000}"
+#    network_mode: "container:gluetun"
+    shm_size: "1gb"
     environment:
       - LOG_LEVEL=info
       - TZ=America/New_York
       - BROWSER_TIMEOUT=180000
       - LOG_HTML=false
       - CAPTCHA_SOLVER=none
+      - HEADLESS=true
+      - MAX_TIMEOUT=60000
+    labels:
+      # FlareSolverr
+      - "traefik.http.routers.flaresolverr.rule=Host(`flaresolverr.${DOMAIN}`)"
+      - "traefik.http.routers.flaresolverr.entrypoints=web"
+      - "traefik.http.routers.flaresolverr.service=flaresolverr"
+      - "traefik.http.services.flaresolverr.loadbalancer.server.port=8191"
+      - "traefik.docker.network=proxy"
+      - "m3tal.stack=network"
+      - "m3tal.role=edge"
+    ports:
+      - "8191:8191" # FlareSolver
     env_file:
       - ./arr.env
     deploy:
       resources:
         limits:
           cpus: '1.0'
-          memory: 1500M
+          memory: 2000M
     restart: unless-stopped
 
 networks:
   proxy:
     external: true
   default:
-    name: none

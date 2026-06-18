@@ -8,7 +8,7 @@ services:
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent
     container_name: qbittorrent
-    network_mode: "container:gluetun"
+#    network_mode: "container:gluetun"
     environment:
       - PUID=${PUID:-1000}
       - PGID=${PGID:-1000}
@@ -21,13 +21,42 @@ services:
     env_file:
       - ./media.env
     labels:
-      - "m3tal.stack=media"
-      - "m3tal.role=vpn"
-    deploy:
-      resources:
-        limits:
-          cpus: '2.0'
-          memory: 1500M
+      # qBittorrent
+      - "traefik.http.routers.qbittorrent.rule=Host(`qbittorrent.${DOMAIN}`)"
+      - "traefik.http.routers.qbittorrent.entrypoints=web"
+      - "traefik.http.routers.qbittorrent.service=qbittorrent"
+      - "traefik.http.services.qbittorrent.loadbalancer.server.port=8090"
+    ports:
+      - "8090:8080" # qBittorrent WebUI
+      - "6881:6881" # qBittorrent Bittorrent
+      - "6881:6881/udp"
+    cpus: 2.0
+    mem_limit: 1500M
+    restart: unless-stopped
+
+  nzbget:
+    image: nzbgetcom/nzbget:latest
+    container_name: nzbget
+#    network_mode: "container:gluetun"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Denver
+    labels:
+      # NZBget
+      - "traefik.http.routers.nzbget.rule=Host('nzbget.${DOMAIN}')"
+      - "traefik.http.routers.nzbget.entrypoints=websecure"
+      - "traefik.http.routers.nzbget.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.nzbget.services=nzbget"
+      - "traefik.http.services.nzbget.loadbalancer.server.port=6789"
+    ports:
+      - "6789:6789" # NBZget
+    volumes:
+      - /mnt/config:/config
+      - /mnt/downloads:/downloads
+      - /mnt:/mnt
+    cpus: 2
+    mem_limit: 2000M
     restart: unless-stopped
 
   komga:
@@ -54,11 +83,8 @@ services:
       - proxy
     env_file:
       - ./media.env
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 600M
+    cpus: '1.0'
+    mem_limit: 600M
     restart: unless-stopped
 
   jellyseerr:
@@ -85,17 +111,12 @@ services:
       - proxy
     env_file:
       - ./media.env
-    deploy:
-      resources:
-        limits:
-          cpus: '0.5'
-          memory: 300M
+    cpus: '0.5'
+    mem_limit: 300M
     restart: unless-stopped
 
 networks:
   proxy:
     external: true
   default:
-    name: none
-
 # Transitioned to bind mounts for self-healing permission management

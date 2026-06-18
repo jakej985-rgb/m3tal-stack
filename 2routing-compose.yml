@@ -50,7 +50,9 @@ services:
   cloudflared:
     image: cloudflare/cloudflared:latest
     container_name: cloudflared
-    command: tunnel --no-autoupdate run --token ${CF_TUNNEL_TOKEN}
+#    environment:
+#      -  CF_TUNNEL_TOKEN:eyJhIjoiZWQyNTc2NDAwY2E4NDIyNGY5MmQyZWYzZmJlYTVhMTkiLCJzIjoiTWpBMVlqRmhaalV0WVdZd1ppMDBOMlJsTFRoaVkyWXRNakUyTnpjNFlUQXpOV1V6IiwidCI6IjE5YTBkNmU2LWJhNDgtNGYzNC1iNDI0LTVhMDkxMTk2N2Q1YSJ9
+    command: tunnel --no-autoupdate run --token eyJhIjoiZWQyNTc2NDAwY2E4NDIyNGY5MmQyZWYzZmJlYTVhMTkiLCJzIjoiTWpBMVlqRmhaalV0WVdZd1ppMDBOMlJsTFRoaVkyWXRNakUyTnpjNFlUQXpOV1V6IiwidCI6IjE5YTBkNmU2LWJhNDgtNGYzNC1iNDI0LTVhMDkxMTk2N2Q1YSJ9
     networks:
       - proxy
     env_file:
@@ -93,4 +95,3 @@ networks:
   proxy:
     external: true
   default:
-    name: none

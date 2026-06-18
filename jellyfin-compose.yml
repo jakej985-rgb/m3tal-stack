@@ -2,10 +2,34 @@ services:
   jellyfin:
     image: jellyfin/jellyfin:latest
     container_name: jellyfin
-    user: "1000:1000"  # change to your UID:GID if needed
-    network_mode: "host"  # easiest for DLNA / discovery
+    user: "1000:1000"
+    networks:
+      - proxy
+    ports:
+      - "8096:8096"   # Jellyfin web UI
     volumes:
       - ./config:/config
       - ./cache:/cache
-      - ./media:/mnt
+      - /mnt:/mnt
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.jellyfin.rule=Host(`jellyfin.${DOMAIN}`)"
+      - "traefik.http.routers.jellyfin.entrypoints=web"
+      - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
+      - "traefik.docker.network=proxy"
     restart: unless-stopped
+
+networks:
+  proxy:
+    external: true
+#services:
+#  jellyfin:
+#    image: jellyfin/jellyfin:latest
+#    container_name: jellyfin
+#    user: "1000:1000"  # change to your UID:GID if needed
+#    network_mode: "host"  # easiest for DLNA / discovery
+#    volumes:
+#      - ./config:/config
+#      - ./cache:/cache
+#      - ./media:/mnt
+#    restart: unless-stopped
