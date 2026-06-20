@@ -6,6 +6,7 @@ x-logging: &default-logging
 
 services:
   radarr:
+    network_mode: host
     image: lscr.io/linuxserver/radarr
     container_name: radarr
     environment:
@@ -19,8 +20,10 @@ services:
       - "traefik.docker.network=proxy"
       - "m3tal.stack=media"
       - "m3tal.role=internal"
-    networks:
-      - proxy
+#    networks:
+#      - proxy
+#    ports:
+#      - 7878:7878
     env_file:
       - ./arr.env
     healthcheck:
@@ -39,6 +42,7 @@ services:
     restart: unless-stopped
 
   sonarr:
+    network_mode: host
     image: lscr.io/linuxserver/sonarr
     container_name: sonarr
     environment:
@@ -52,8 +56,10 @@ services:
       - "traefik.docker.network=proxy"
       - "m3tal.stack=media"
       - "m3tal.role=internal"
-    networks:
-      - proxy
+#    networks:
+#      - proxy
+#    ports:
+#      - 8989:8989
     env_file:
       - ./arr.env
     healthcheck:
@@ -72,6 +78,7 @@ services:
     restart: unless-stopped
 
   bazarr:
+    network_mode: host
     image: lscr.io/linuxserver/bazarr:latest
     container_name: bazarr
     environment:
@@ -93,8 +100,8 @@ services:
       - "traefik.docker.network=proxy"
       - "m3tal.stack=media"
       - "m3tal.role=internal"
-    networks:
-      - proxy
+#    networks:
+#      - proxy
     env_file:
       - ./arr.env
     deploy:
@@ -105,6 +112,7 @@ services:
     restart: unless-stopped
 
   autobrr:
+    network_mode: host
     image: ghcr.io/autobrr/autobrr:v1.39
     container_name: autobrr
     user: "${PUID:-1000}:${PGID:-1000}"
@@ -119,8 +127,8 @@ services:
       - "traefik.docker.network=proxy"
       - "m3tal.stack=media"
       - "m3tal.role=internal"
-    networks:
-      - proxy
+#    networks:
+#      - proxy
     env_file:
       - ./arr.env
     deploy:
@@ -131,6 +139,7 @@ services:
     restart: unless-stopped
 
   recyclarr:
+    network_mode: host
     image: ghcr.io/recyclarr/recyclarr
     container_name: recyclarr
     user: "${PUID:-1000}:${PGID:-1000}"
@@ -140,8 +149,8 @@ services:
     labels:
       - "m3tal.stack=media"
       - "m3tal.role=internal"
-    networks:
-      - proxy
+#    networks:
+#      - proxy
     env_file:
       - ./arr.env
     deploy:
@@ -152,10 +161,11 @@ services:
     restart: unless-stopped
 
   tdarr:
+    network_mode: host
     image: ghcr.io/haveagitgat/tdarr:latest
     container_name: tdarr
-    ports:
-      - "8266:8266"
+#    ports:
+#      - "8266:8266"
     environment:
       - PUID=${PUID:-1000}
       - PGID=${PGID:-1000}
@@ -171,8 +181,8 @@ services:
       - "traefik.docker.network=proxy"
       - "m3tal.stack=media"
       - "m3tal.role=internal"
-    networks:
-      - proxy
+#    networks:
+#      - proxy
     env_file:
       - ./arr.env
     deploy:
@@ -183,6 +193,7 @@ services:
     restart: unless-stopped
 
   prowlarr:
+    network_mode: host
     image: lscr.io/linuxserver/prowlarr
     container_name: prowlarr
     environment:
@@ -203,8 +214,8 @@ services:
     volumes:
       - /mnt/config/prowlarr:/config
       - /mnt:/mnt
-    networks:
-      - proxy
+#    networks:
+#      - proxy
     env_file:
       - ./arr.env
     deploy:
@@ -215,6 +226,7 @@ services:
     restart: unless-stopped
 
   flaresolverr:
+    network_mode: host
     image: ghcr.io/flaresolverr/flaresolverr
     container_name: flaresolverr
 #    network_mode: "container:gluetun"
@@ -236,8 +248,10 @@ services:
       - "traefik.docker.network=proxy"
       - "m3tal.stack=network"
       - "m3tal.role=edge"
-    ports:
-      - "8191:8191" # FlareSolver
+#    networks:
+#     - proxy
+#    ports:
+#      - "8191:8191" # FlareSolver
     env_file:
       - ./arr.env
     deploy:
@@ -247,7 +261,7 @@ services:
           memory: 2000M
     restart: unless-stopped
 
-networks:
-  proxy:
-    external: true
-  default:
+#networks:
+#  proxy:
+#    external: true
+#  default:

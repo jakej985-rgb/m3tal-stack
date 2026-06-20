@@ -106,6 +106,17 @@ services:
       timeout: 5s
       retries: 3
 
+  i2p:
+    image: geti2p/i2p:latest
+    container_name: i2p
+    network_mode: host
+    environment:
+      - JVM_XMX=512m
+      - EXT_PORT=12345
+    volumes:
+      - ./i2p:/i2p
+    restart: unless-stopped
+
 networks:
   proxy:
     name: proxy

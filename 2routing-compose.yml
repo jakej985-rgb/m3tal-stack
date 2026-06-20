@@ -1,5 +1,6 @@
 services:
   traefik:
+    network_mode: host
     image: traefik:latest
     container_name: traefik
     # No command flags — using /etc/traefik/traefik.yml
@@ -24,8 +25,8 @@ services:
       - ./dynamic:/etc/traefik/dynamic:ro
 
       - ${BASE_STORAGE_PATH:-/mnt}:/mnt
-    networks:
-      - proxy
+#    networks:
+#      - proxy
     deploy:
       resources:
         limits:
@@ -48,13 +49,14 @@ services:
     restart: unless-stopped
 
   cloudflared:
+    network_mode: host
     image: cloudflare/cloudflared:latest
     container_name: cloudflared
 #    environment:
 #      -  CF_TUNNEL_TOKEN:eyJhIjoiZWQyNTc2NDAwY2E4NDIyNGY5MmQyZWYzZmJlYTVhMTkiLCJzIjoiTWpBMVlqRmhaalV0WVdZd1ppMDBOMlJsTFRoaVkyWXRNakUyTnpjNFlUQXpOV1V6IiwidCI6IjE5YTBkNmU2LWJhNDgtNGYzNC1iNDI0LTVhMDkxMTk2N2Q1YSJ9
     command: tunnel --no-autoupdate run --token eyJhIjoiZWQyNTc2NDAwY2E4NDIyNGY5MmQyZWYzZmJlYTVhMTkiLCJzIjoiTWpBMVlqRmhaalV0WVdZd1ppMDBOMlJsTFRoaVkyWXRNakUyTnpjNFlUQXpOV1V6IiwidCI6IjE5YTBkNmU2LWJhNDgtNGYzNC1iNDI0LTVhMDkxMTk2N2Q1YSJ9
-    networks:
-      - proxy
+#    networks:
+#      - proxy
     env_file:
       - ./routing.env
     labels:
@@ -68,12 +70,13 @@ services:
     restart: unless-stopped
 
   traefik-manager:
+    network_mode: host
     image: ghcr.io/chr0nzz/traefik-manager:latest
     container_name: traefik-manager
     user: "root"
     restart: unless-stopped
-    ports:
-      - "5000:5000"
+#    ports:
+#      - "5000:5000"
     environment:
       - COOKIE_SECURE=false
       - TM_TRAEFIK_URL=http://traefik:8080
@@ -81,8 +84,8 @@ services:
       - ${CONFIG_PATH:-/mnt/config}/traefik/dynamic/dynamic.yml:/app/config/dynamic.yml
       - ${CONFIG_PATH:-/mnt/config}/traefik-manager:/app/config
       - ${CONFIG_PATH:-/mnt/config}/traefik-manager/backups:/app/backups
-    networks:
-      - proxy
+#    networks:
+#      - proxy
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.traefik-manager.rule=Host(`tm.${DOMAIN:-localhost}`)"
@@ -91,7 +94,7 @@ services:
       - "traefik.docker.network=proxy"
       - "m3tal.stack=routing"
 
-networks:
-  proxy:
-    external: true
-  default:
+#networks:
+#  proxy:
+#    external: true
+#  default:

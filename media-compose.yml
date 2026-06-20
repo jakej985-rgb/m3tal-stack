@@ -6,6 +6,7 @@ x-logging: &default-logging
 
 services:
   qbittorrent:
+    network_mode: host
     image: lscr.io/linuxserver/qbittorrent
     container_name: qbittorrent
 #    network_mode: "container:gluetun"
@@ -26,12 +27,12 @@ services:
       - "traefik.http.routers.qbittorrent.entrypoints=web"
       - "traefik.http.routers.qbittorrent.service=qbittorrent"
       - "traefik.http.services.qbittorrent.loadbalancer.server.port=8090"
-    networks:
-      - proxy
-    ports:
-      - "8090:8080" # qBittorrent WebUI
-      - "6881:6881" # qBittorrent Bittorrent
-      - "6881:6881/udp"
+#    networks:
+#      - proxy
+#    ports:
+#      - "8090:8080" # qBittorrent WebUI
+#      - "6881:6881" # qBittorrent Bittorrent
+#      - "6881:6881/udp"
     cpus: 2.0
     mem_limit: 1500M
     restart: unless-stopped
@@ -62,6 +63,7 @@ services:
 #    restart: unless-stopped
 
   komga:
+    network_mode: host
     image: gotson/komga
     container_name: komga
     user: "${PUID:-1000}:${PGID:-1000}"
@@ -81,8 +83,8 @@ services:
       - "traefik.docker.network=proxy"
       - "m3tal.stack=media"
       - "m3tal.role=internal"
-    networks:
-      - proxy
+#    networks:
+#      - proxy
     env_file:
       - ./media.env
     cpus: '1.0'
@@ -90,6 +92,7 @@ services:
     restart: unless-stopped
 
   jellyseerr:
+    network_mode: host
     image: fallenbagel/jellyseerr
     container_name: jellyseerr
     user: "${PUID:-1000}:${PGID:-1000}"
@@ -109,16 +112,16 @@ services:
       - "traefik.docker.network=proxy"
       - "m3tal.stack=media"
       - "m3tal.role=internal"
-    networks:
-      - proxy
+#    networks:
+#      - proxy
     env_file:
       - ./media.env
     cpus: '0.5'
     mem_limit: 300M
     restart: unless-stopped
 
-networks:
-  proxy:
-    external: true
-  default:
+#networks:
+#  proxy:
+#    external: true
+#  default:
 # Transitioned to bind mounts for self-healing permission management
