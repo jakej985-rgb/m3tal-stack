@@ -90,7 +90,7 @@ Ensure all four mount points are mounted correctly.
 
 5. Run First-time script
 
-sudo ./first-time-install.sh
+sudo ./first-time-setup.sh
 
 The bootstrap script installs:
 
