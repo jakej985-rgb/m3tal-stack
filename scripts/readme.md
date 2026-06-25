@@ -88,19 +88,9 @@ Ensure all four mount points are mounted correctly.
 
 ---
 
-5. Clone the Repository
+5. Run First-time script
 
-cd ~
-
-git clone https://github.com/jakej985-rgb/m3tal-stack.git docker
-
-cd ~/docker
-
----
-
-6. Run Bootstrap
-
-sudo ./bootstrap.sh
+sudo ./first-time-install.sh
 
 The bootstrap script installs:
 
