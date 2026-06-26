@@ -9,30 +9,15 @@ services:
     network_mode: host
     image: lscr.io/linuxserver/qbittorrent
     container_name: qbittorrent
-#    network_mode: "container:gluetun"
     environment:
-      - PUID=${PUID:-1000}
-      - PGID=${PGID:-1000}
+      - PUID=1000
+      - PGID=1000
       - WEBUI_PORT=8090
       - WEBUI_IP_ADDRESS=0.0.0.0
       - TORRENTING_PORT=6881
     volumes:
       - /mnt/config/qbittorrent:/config
       - /mnt:/mnt
-    env_file:
-      - ./media.env
-    labels:
-      # qBittorrent
-      - "traefik.http.routers.qbittorrent.rule=Host(`qbittorrent.${DOMAIN}`)"
-      - "traefik.http.routers.qbittorrent.entrypoints=web"
-      - "traefik.http.routers.qbittorrent.service=qbittorrent"
-      - "traefik.http.services.qbittorrent.loadbalancer.server.port=8090"
-#    networks:
-#      - proxy
-#    ports:
-#      - "8090:8080" # qBittorrent WebUI
-#      - "6881:6881" # qBittorrent Bittorrent
-#      - "6881:6881/udp"
     cpus: 2.0
     mem_limit: 1500M
     restart: unless-stopped
@@ -75,18 +60,6 @@ services:
     volumes:
       - /mnt/config/komga:/config
       - /mnt:/mnt
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.komga.rule=Host(`komga.${DOMAIN:-}`)"
-      - "traefik.http.routers.komga.entrypoints=web"
-      - "traefik.http.services.komga.loadbalancer.server.port=25600"
-      - "traefik.docker.network=proxy"
-      - "m3tal.stack=media"
-      - "m3tal.role=internal"
-#    networks:
-#      - proxy
-    env_file:
-      - ./media.env
     cpus: '1.0'
     mem_limit: 600M
     restart: unless-stopped
@@ -104,24 +77,6 @@ services:
     volumes:
       - /mnt/config/jellyseerr:/app/config
       - /mnt:/mnt
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.jellyseerr.rule=Host(`jellyseerr.${DOMAIN:-}`)"
-      - "traefik.http.routers.jellyseerr.entrypoints=web"
-      - "traefik.http.services.jellyseerr.loadbalancer.server.port=5055"
-      - "traefik.docker.network=proxy"
-      - "m3tal.stack=media"
-      - "m3tal.role=internal"
-#    networks:
-#      - proxy
-    env_file:
-      - ./media.env
     cpus: '0.5'
     mem_limit: 300M
     restart: unless-stopped
-
-#networks:
-#  proxy:
-#    external: true
-#  default:
-# Transitioned to bind mounts for self-healing permission management
