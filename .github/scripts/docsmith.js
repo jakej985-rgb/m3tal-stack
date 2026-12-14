@@ -39,7 +39,7 @@ Repo Architectural Map:
 
 M3TAL Ecosystem Rules:
 - If repo is part of M3tal ecosystem:
-  - Add "Related Projects" section linking to m3tal-godash and m3tal-goback.
+  - Add "Related Projects" section linking to other M3tal ecosystem repositories.
   - Explain role in system: M3tal-Media-Server is the Orchestrator/Core.
   - Emphasize path consistency (/mnt) and API-only communication.
 - If Docker exists → include docker-based deployment instructions.
